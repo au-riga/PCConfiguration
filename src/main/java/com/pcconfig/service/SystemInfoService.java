@@ -4,6 +4,7 @@ import com.pcconfig.nativeapi.Kernel32;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
 import com.pcconfig.nativeapi.structures.SystemInfo;
+import com.pcconfig.nativeapi.structures.MemoryStatusEx;
 
 public class SystemInfoService {
 
@@ -27,5 +28,17 @@ public class SystemInfoService {
         Kernel32.INSTANCE.GetSystemInfo(systemInfo);
 
         return systemInfo.dwNumberOfProcessors;
+    }
+
+    public MemoryStatusEx getMemoryStatus(){
+        MemoryStatusEx memoryStatus = new MemoryStatusEx();
+
+        boolean success = Kernel32.INSTANCE.GlobalMemoryStatusEx(memoryStatus);
+
+        if(success){
+            return memoryStatus;
+        }
+
+        throw new IllegalStateException("Не удалось получить информацию об оперативной памяти");
     }
 }
