@@ -4,20 +4,14 @@ package com.pcconfig;
 import com.pcconfig.nativeapi.Kernel32;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
+import com.pcconfig.service.SystemInfoService;
 
 public class Main {
     static void main() {
-        char[] buffer = new char[256];
+       SystemInfoService service = new SystemInfoService();
 
-        IntByReference size = new IntByReference(buffer.length);
+       String computerName = service.getComputerName();
 
-        boolean success = Kernel32.INSTANCE.GetComputerNameW(buffer, size);
-
-        if(success){
-            String computerName = Native.toString(buffer);
-            System.out.println("Имя компьютера: " + computerName);
-        }else {
-            System.out.println("Ошибка получения имени компьютера");
-        }
+        System.out.println("Имя компьютера: " + computerName);
     }
 }
