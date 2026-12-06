@@ -1,9 +1,5 @@
 package com.pcconfig;
 
-
-import com.pcconfig.nativeapi.Kernel32;
-import com.sun.jna.Native;
-import com.sun.jna.ptr.IntByReference;
 import com.pcconfig.service.SystemInfoService;
 
 public class Main {
@@ -12,6 +8,9 @@ public class Main {
 
        String computerName = service.getComputerName();
 
+       int processorCount = service.getProcessorCount();
+
         System.out.println("Имя компьютера: " + computerName);
+        System.out.println("Количество логических процессоров: " + processorCount);
     }
 }

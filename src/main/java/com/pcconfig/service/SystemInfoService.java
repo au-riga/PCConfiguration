@@ -3,6 +3,7 @@ package com.pcconfig.service;
 import com.pcconfig.nativeapi.Kernel32;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
+import com.pcconfig.nativeapi.structures.SystemInfo;
 
 public class SystemInfoService {
 
@@ -18,5 +19,13 @@ public class SystemInfoService {
         }
 
         throw new IllegalStateException("Не удалось получить имя компьютера");
+    }
+
+    public int getProcessorCount(){
+        SystemInfo systemInfo = new SystemInfo();
+
+        Kernel32.INSTANCE.GetSystemInfo(systemInfo);
+
+        return systemInfo.dwNumberOfProcessors;
     }
 }
