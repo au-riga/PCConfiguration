@@ -6,6 +6,9 @@ import com.pcconfig.nativeapi.structures.MemoryStatusEx;
 import com.pcconfig.model.PhysicalDiskInfo;
 import com.pcconfig.util.MemoryUtils;
 import com.pcconfig.service.ProcessorInfoService;
+import com.pcconfig.service.GpuInfoService;
+import com.pcconfig.model.GpuInfo;
+import com.pcconfig.service.OsInfoService;
 
 import java.util.List;
 
@@ -34,6 +37,14 @@ public class Main {
         //Получаем информацию процессора
         ProcessorInfoService processorService = new ProcessorInfoService();
 
+        //Создаем сервис для видеокарт
+        GpuInfoService gpuService = new GpuInfoService();
+
+        //Получаем список видеокарт
+        List<GpuInfo> gpus = gpuService.getAllGpus();
+
+        //Создаем сервис операционной системы
+        OsInfoService osService = new OsInfoService();
 
         // ========================================
         // ВЫВОД СИСТЕМНОЙ ИНФОРМАЦИИ
@@ -42,6 +53,12 @@ public class Main {
         System.out.println("=== СИСТЕМНАЯ ИНФОРМАЦИЯ ===");
 
         System.out.println("Имя компьютера: " + computerName);
+
+        System.out.println("Название: " + osService.getOsName());
+
+        System.out.println("Версия: " + osService.getOsVersion());
+
+        System.out.println("Сборка: " + osService.getOsBuild());
 
 
         // ========================================
@@ -57,6 +74,21 @@ public class Main {
         System.out.println("Логические ядра: " + processorCount);
 
         System.out.printf("Частота по реестру: %.2f ГГц%n", processorService.getProcessorFrequency() / 1000.0);
+
+        // ========================================
+        // ВЫВОД ИНФОРМАЦИИ О Видеокартах
+        // ========================================
+
+        System.out.println("\n=== Видеокарта ===");
+
+        System.out.println("Количество видеокарт: " + gpus.size());
+
+        for(GpuInfo gpu : gpus){
+
+            System.out.println("Модель: " + gpu.getModel());
+
+            System.out.printf("Видеопамять: %.2f ГиБ%n", MemoryUtils.bytesToGiB(gpu.getMemoryBytes()));
+        }
 
         // ========================================
         // ВЫВОД ИНФОРМАЦИИ ОБ ОЗУ
