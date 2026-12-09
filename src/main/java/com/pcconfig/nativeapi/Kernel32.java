@@ -66,4 +66,11 @@ public interface Kernel32 extends StdCallLibrary {
             IntByReference bytesReturned,
             Pointer overlapped
     );
+
+    //Получаем информацию о физических ядрах процессора
+    boolean GetLogicalProcessorInformationEx(
+            int relationshipType,
+            Pointer buffer,
+            IntByReference returnedLength
+    );
 }

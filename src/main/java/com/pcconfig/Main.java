@@ -5,6 +5,7 @@ import com.pcconfig.service.PhysicalDiskService;
 import com.pcconfig.nativeapi.structures.MemoryStatusEx;
 import com.pcconfig.model.PhysicalDiskInfo;
 import com.pcconfig.util.MemoryUtils;
+import com.pcconfig.service.ProcessorInfoService;
 
 import java.util.List;
 
@@ -30,6 +31,9 @@ public class Main {
 
         double availableMemory = MemoryUtils.bytesToGiB(memory.ullAvailPhys);
 
+        //Получаем информацию процессора
+        ProcessorInfoService processorService = new ProcessorInfoService();
+
 
         // ========================================
         // ВЫВОД СИСТЕМНОЙ ИНФОРМАЦИИ
@@ -39,8 +43,20 @@ public class Main {
 
         System.out.println("Имя компьютера: " + computerName);
 
-        System.out.println("Логические процессоры: " + processorCount);
 
+        // ========================================
+        // ВЫВОД ИНФОРМАЦИИ О ПРОЦЕССОРЕ
+        // ========================================
+
+        System.out.println("\n=== ПРОЦЕССОР ===");
+
+        System.out.println("Модель: " + processorService.getProcessorName());
+
+        System.out.println("Физические ядра: " + processorService.getPhysicalCoreCount());
+
+        System.out.println("Логические ядра: " + processorCount);
+
+        System.out.printf("Частота по реестру: %.2f ГГц%n", processorService.getProcessorFrequency() / 1000.0);
 
         // ========================================
         // ВЫВОД ИНФОРМАЦИИ ОБ ОЗУ
