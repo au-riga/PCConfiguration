@@ -1,139 +1,111 @@
 package com.pcconfig;
 
-import com.pcconfig.service.SystemInfoService;
-import com.pcconfig.service.PhysicalDiskService;
-import com.pcconfig.nativeapi.structures.MemoryStatusEx;
+import com.pcconfig.model.ComputerInfo;
 import com.pcconfig.model.PhysicalDiskInfo;
-import com.pcconfig.util.MemoryUtils;
-import com.pcconfig.service.ProcessorInfoService;
-import com.pcconfig.service.GpuInfoService;
 import com.pcconfig.model.GpuInfo;
-import com.pcconfig.service.OsInfoService;
+import com.pcconfig.service.ComputerInfoService;
+import com.pcconfig.util.MemoryUtils;
+import com.pcconfig.service.ConfigurationStorageService;
 
-import java.util.List;
+import java.io.IOException;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Создаём сервис системной информации
-        SystemInfoService service = new SystemInfoService();
+        // Создаём сервис сбора конфигурации
+        ComputerInfoService service = new ComputerInfoService();
 
-        // Создаём сервис физических накопителей
-        PhysicalDiskService physicalDiskService = new PhysicalDiskService();
+        // Получаем всю информацию о компьютере
+        ComputerInfo pc = service.collect();
 
-        // Получаем информацию о компьютере
-        String computerName = service.getComputerName();
+        // Системная информация
+        System.out.println("=== КОНФИГУРАЦИЯ ПК ===");
 
-        int processorCount = service.getProcessorCount();
+        System.out.println("Имя компьютера: " + pc.computerName());
 
-        MemoryStatusEx memory = service.getMemoryStatus();
-
-        // Переводим объём ОЗУ в ГиБ
-        double totalMemory = MemoryUtils.bytesToGiB(memory.ullTotalPhys);
-
-        double availableMemory = MemoryUtils.bytesToGiB(memory.ullAvailPhys);
-
-        //Получаем информацию процессора
-        ProcessorInfoService processorService = new ProcessorInfoService();
-
-        //Создаем сервис для видеокарт
-        GpuInfoService gpuService = new GpuInfoService();
-
-        //Получаем список видеокарт
-        List<GpuInfo> gpus = gpuService.getAllGpus();
-
-        //Создаем сервис операционной системы
-        OsInfoService osService = new OsInfoService();
-
-        // ========================================
-        // ВЫВОД СИСТЕМНОЙ ИНФОРМАЦИИ
-        // ========================================
-
-        System.out.println("=== СИСТЕМНАЯ ИНФОРМАЦИЯ ===");
-
-        System.out.println("Имя компьютера: " + computerName);
-
-        System.out.println("Название: " + osService.getOsName());
-
-        System.out.println("Версия: " + osService.getOsVersion());
-
-        System.out.println("Сборка: " + osService.getOsBuild());
-
-
-        // ========================================
-        // ВЫВОД ИНФОРМАЦИИ О ПРОЦЕССОРЕ
-        // ========================================
-
+        // Процессор
         System.out.println("\n=== ПРОЦЕССОР ===");
 
-        System.out.println("Модель: " + processorService.getProcessorName());
+        System.out.println("Модель: " + pc.processorName());
 
-        System.out.println("Физические ядра: " + processorService.getPhysicalCoreCount());
+        System.out.println("Физические ядра: " + pc.physicalCoreCount());
 
-        System.out.println("Логические ядра: " + processorCount);
+        System.out.println("Логические процессоры: " + pc.logicalProcessorCount());
 
-        System.out.printf("Частота по реестру: %.2f ГГц%n", processorService.getProcessorFrequency() / 1000.0);
+        System.out.printf("Частота по реестру: %.2f ГГц%n", pc.processorFrequency() / 1000.0);
 
-        // ========================================
-        // ВЫВОД ИНФОРМАЦИИ О Видеокартах
-        // ========================================
+        // Оперативная память
+        System.out.println("\n=== ОПЕРАТИВНАЯ ПАМЯТЬ ===");
 
-        System.out.println("\n=== Видеокарта ===");
+        System.out.printf("Всего ОЗУ: %.2f ГиБ%n", MemoryUtils.bytesToGiB(pc.totalMemory()));
 
-        System.out.println("Количество видеокарт: " + gpus.size());
+        System.out.printf("Доступно ОЗУ: %.2f ГиБ%n", MemoryUtils.bytesToGiB(pc.availableMemory()));
 
-        for(GpuInfo gpu : gpus){
+        System.out.println("Использование ОЗУ: " + pc.memoryLoad() + "%");
+
+        // Физические накопители
+        System.out.println("\n=== НАКОПИТЕЛИ ===");
+
+        for (PhysicalDiskInfo disk : pc.disk()) {
+
+            System.out.println("Модель: " + disk.getModel());
+            System.out.println("Тип: " + disk.getType());
+            System.out.println("Интерфейс: " + disk.getBusType());
+
+            if (disk.getSizeBytes() >= 0) {
+                System.out.printf("Объём: %.2f ГиБ%n",
+                        MemoryUtils.bytesToGiB(disk.getSizeBytes()));
+            } else {
+                System.out.println("Объём: неизвестен");
+            }
+
+            System.out.println("------------------------");
+        }
+
+        // Видеокарты
+        System.out.println("\n=== ВИДЕОКАРТЫ ===");
+
+        for (GpuInfo gpu : pc.gpus()) {
 
             System.out.println("Модель: " + gpu.getModel());
 
             System.out.printf("Видеопамять: %.2f ГиБ%n", MemoryUtils.bytesToGiB(gpu.getMemoryBytes()));
+
+            System.out.println("------------------------");
         }
 
-        // ========================================
-        // ВЫВОД ИНФОРМАЦИИ ОБ ОЗУ
-        // ========================================
+        // Операционная система
+        System.out.println("\n=== ОПЕРАЦИОННАЯ СИСТЕМА ===");
 
-        System.out.println("\n=== ОПЕРАТИВНАЯ ПАМЯТЬ ===");
+        System.out.println("Название: " + pc.osName());
+        System.out.println("Версия: " + pc.osVersion());
+        System.out.println("Сборка: " + pc.osBuild());
 
-        System.out.printf("Всего ОЗУ: %.2f ГиБ%n", totalMemory);
+        //Сервис хранения конфигурации
+        ConfigurationStorageService storage =
+                new ConfigurationStorageService();
 
-        System.out.printf("Доступно ОЗУ: %.2f ГиБ%n", availableMemory);
+        try {
 
-        System.out.println("Использование ОЗУ: " + memory.dwMemoryLoad + "%");
+            // Сохраняем текущую конфигурацию
+            storage.save(pc, "configuration.json");
+
+            System.out.println("\nКонфигурация сохранена!");
+
+            // Загружаем конфигурацию из файла
+            ComputerInfo loadedPc =
+                    storage.load("configuration.json");
+
+            // Проверяем, что данные успешно загрузились
+            System.out.println("Загруженная конфигурация:");
+
+            System.out.println("Компьютер: " + loadedPc.computerName());
 
 
-        // ========================================
-        // ВЫВОД ИНФОРМАЦИИ О НАКОПИТЕЛЯХ
-        // ========================================
+        } catch (IOException e) {
 
-        System.out.println("\n=== ФИЗИЧЕСКИЕ НАКОПИТЕЛИ ===");
-
-        // Получаем список всех накопителей
-        List<PhysicalDiskInfo> disks = physicalDiskService.getAllPhysicalDisks();
-
-        System.out.println("Количество обнаруженных накопителей: " + disks.size());
-
-        // Перебираем все накопители
-        for (int i = 0; i < disks.size(); i++) {
-
-            // Получаем очередной объект из списка
-            PhysicalDiskInfo disk = disks.get(i);
-
-            System.out.println("\nНакопитель №" + (i + 1));
-
-            System.out.println("Модель: " + disk.getModel());
-
-            System.out.println("Тип: " + disk.getType());
-
-            // Проверяем, удалось ли получить объём
-            if (disk.getSizeBytes() >= 0) {
-                System.out.printf("Объём: %.2f ГиБ%n", MemoryUtils.bytesToGiB(disk.getSizeBytes()));
-
-            } else {
-                System.out.println("Объём: не удалось определить");
-            }
-            System.out.println("--------------------------------");
+            System.out.println("Ошибка работы с файлом: " + e.getMessage());
         }
     }
 }

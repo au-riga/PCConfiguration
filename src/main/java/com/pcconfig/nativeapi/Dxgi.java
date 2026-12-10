@@ -11,7 +11,7 @@ public interface Dxgi extends StdCallLibrary{
     //Загружаем системную библиотеку
     Dxgi INSTANCE = Native.load("dxgi", Dxgi.class);
 
-    //Создаем объект для поиска графического адптера
+    //Создаем объект для поиска графического адаптера
     int CreateDXGIFactory1(
             Guid riid,
             PointerByReference factory
