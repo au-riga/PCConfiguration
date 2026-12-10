@@ -6,6 +6,10 @@ import com.pcconfig.model.GpuInfo;
 import com.pcconfig.service.ComputerInfoService;
 import com.pcconfig.util.MemoryUtils;
 import com.pcconfig.service.ConfigurationStorageService;
+import com.pcconfig.model.ComparisonResult;
+import com.pcconfig.service.ComparisonService;
+
+import java.util.List;
 
 import java.io.IOException;
 
@@ -94,13 +98,33 @@ public class Main {
             System.out.println("\nКонфигурация сохранена!");
 
             // Загружаем конфигурацию из файла
-            ComputerInfo loadedPc =
-                    storage.load("configuration.json");
+            ComputerInfo loadedPc = storage.load("test.json");
 
-            // Проверяем, что данные успешно загрузились
-            System.out.println("Загруженная конфигурация:");
+            // Создаём сервис сравнения
+            ComparisonService comparisonService =
+                    new ComparisonService();
 
-            System.out.println("Компьютер: " + loadedPc.computerName());
+            // Сравниваем текущую и загруженную конфигурации
+            List<ComparisonResult> results =
+                    comparisonService.compare(pc, loadedPc);
+
+            System.out.println("\n=== СРАВНЕНИЕ КОНФИГУРАЦИЙ ===");
+
+            // Выводим результаты сравнения
+            for (ComparisonResult result : results) {
+
+                System.out.println("\n" + result.parameter());
+
+                System.out.println("ПК №1: " + result.firstValue());
+
+                System.out.println("ПК №2: " + result.secondValue());
+
+                if (result.equal()) {
+                    System.out.println("Результат: совпадают");
+                } else {
+                    System.out.println("Результат: различаются");
+                }
+            }
 
 
         } catch (IOException e) {

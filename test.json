@@ -1,0 +1,35 @@
+{
+  "computerName": "DESKTOP-BU52JI1",
+  "processorName": "AMD Ryzen 5 7500F 6-Core Processor",
+  "physicalCoreCount": 4,
+  "logicalProcessorCount": 8,
+  "processorFrequency": 3700,
+  "totalMemory": 17179869184,
+  "availableMemory": 20205580288,
+  "memoryLoad": 40,
+  "disk": [
+    {
+      "devicePath": "\\\\?\\scsi#disk\u0026ven_nvme\u0026prod_samsung_mzalq512#7\u0026185f4fa\u00260\u0026000000#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}",
+      "model": "SAMSUNG MZALQ512HBLU-00BL2",
+      "type": "SSD (предположительно)",
+      "busType": "NVMe",
+      "sizeBytes": 512110190592
+    },
+    {
+      "devicePath": "\\\\?\\scsi#disk\u0026ven_nvme\u0026prod_samsung_ssd_990#5\u00262402fcdc\u00260\u0026000000#{53f56307-b6bf-11d0-94f2-00a0c91efb8b}",
+      "model": "Samsung SSD 990 EVO Plus 1TB",
+      "type": "SSD (предположительно)",
+      "busType": "NVMe",
+      "sizeBytes": 1000204886016
+    }
+  ],
+  "gpus": [
+    {
+      "model": "NVIDIA GeForce RTX 5070",
+      "memoryBytes": 12523143168
+    }
+  ],
+  "osName": "Windows 11 Pro",
+  "osVersion": "26H2",
+  "osBuild": "26300"
+}
