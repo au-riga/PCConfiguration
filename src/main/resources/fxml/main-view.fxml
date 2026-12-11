@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.pcconfig.ui.MainController"
+            styleClass="main-layout">
+
+    <!-- Боковое меню -->
+    <left>
+        <VBox spacing="8"
+              prefWidth="220"
+              styleClass="sidebar">
+
+            <padding>
+                <Insets top="25" right="15"
+                        bottom="20" left="15"/>
+            </padding>
+
+            <Label text="PCConfiguration"
+                   styleClass="logo"/>
+
+            <Label text="УПРАВЛЕНИЕ"
+                   styleClass="menu-caption"/>
+
+            <Button fx:id="overviewButton"
+                    text="Обзор"
+                    onAction="#showOverview"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="Процессор"
+                    onAction="#showProcessor"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="Видеокарты"
+                    onAction="#showGpus"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="Оперативная память"
+                    onAction="#showMemory"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="Накопители"
+                    onAction="#showDisks"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Separator/>
+
+            <Button text="Конфигурации"
+                    onAction="#showConfigurations"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <Button text="Сравнение"
+                    onAction="#showComparison"
+                    maxWidth="Infinity"
+                    styleClass="nav-button"/>
+
+            <!-- Свободное пространство -->
+            <Region VBox.vgrow="ALWAYS"/>
+
+            <Label text="PCConfiguration v1.0"
+                   styleClass="version-label"/>
+
+        </VBox>
+    </left>
+
+    <!-- Основная рабочая область -->
+    <center>
+        <VBox spacing="20"
+              styleClass="content-area">
+
+            <padding>
+                <Insets top="30" right="30"
+                        bottom="30" left="30"/>
+            </padding>
+
+            <!-- Заголовок текущей страницы -->
+            <Label fx:id="pageTitle"
+                   text="Обзор"
+                   styleClass="page-title"/>
+
+            <!-- Контейнер для содержимого страницы -->
+            <StackPane fx:id="contentPane"
+                       VBox.vgrow="ALWAYS"/>
+
+        </VBox>
+    </center>
+
+</BorderPane>
